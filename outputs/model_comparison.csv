@@ -1,0 +1,9 @@
+feature_set,model,threshold,roc_auc,pr_auc,recall,precision,f1
+A_end_of_sem1,Dummy (prior),0.321,0.5,0.321,1.0,0.321,0.486
+A_end_of_sem1,Logistic regression (baseline),0.477,0.906,0.861,0.806,0.744,0.774
+A_end_of_sem1,Random forest,0.488,0.91,0.864,0.827,0.725,0.773
+A_end_of_sem1,Gradient boosting,0.296,0.912,0.871,0.838,0.717,0.773
+B_end_of_sem2,Dummy (prior),0.321,0.5,0.321,1.0,0.321,0.486
+B_end_of_sem2,Logistic regression (baseline),0.514,0.931,0.898,0.835,0.79,0.812
+B_end_of_sem2,Random forest,0.508,0.932,0.897,0.835,0.787,0.81
+B_end_of_sem2,Gradient boosting,0.365,0.934,0.906,0.842,0.799,0.82

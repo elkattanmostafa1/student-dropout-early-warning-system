@@ -1,0 +1,13 @@
+check,result
+Data source,UCI
+Rows / columns,4424 / 39
+Duplicate student_id,0
+Missing values (total),0
+sem1: approved > enrolled,0
+sem1: grade outside 0-20,0
+sem2: approved > enrolled,0
+sem2: grade outside 0-20,0
+Age outside 16-70,0
+Students with 0 units enrolled in sem 1 or 2,180
+Dropout rate,32.1%
+Class balance (Dropout/Enrolled/Graduate),"{'Graduate': 0.499, 'Dropout': 0.321, 'Enrolled': 0.179}"

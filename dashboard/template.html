@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Dropout Early-Warning Dashboard</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1d2b2f;--mut:#6b7a7d;--line:#ddd6c8;--teal:#1f5f6b;--risk:#c4502b;--mid:#d9a441;--low:#5b8a72}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14201f;--card:#1b2a29;--ink:#ece8dd;--mut:#93a3a1;--line:#2d3e3c;--teal:#6fb6c2;--risk:#ec7a55;--mid:#e3b55a;--low:#7fb59a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,'Iowan Old Style',serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:26px;margin:0 0 2px;letter-spacing:-.01em}.sub{color:var(--mut);font:13px system-ui,sans-serif;margin-bottom:18px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;font:13px system-ui,sans-serif}
+select{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:7px 10px;border-radius:6px;font:inherit}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.k,.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.k b{display:block;font-size:30px;letter-spacing:-.02em}.k span{font:12px system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+h2{font-size:15px;margin:0 0 10px}.row{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font:13px system-ui,sans-serif;margin:5px 0}
+.bar{height:14px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--risk)}
+.t{display:inline-block;padding:1px 8px;border-radius:10px;font:600 11px system-ui,sans-serif;color:#fff}
+.High{background:var(--risk)}.Medium{background:var(--mid);color:#222}.Low{background:var(--low)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font:13px system-ui,sans-serif}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600}td.why{white-space:normal;min-width:220px}
+.note{font:12px system-ui,sans-serif;color:var(--mut);margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>Student dropout early-warning</h1>
+<div class="sub">Risk scores use semester-1 information only. Decision-support tool: scores guide outreach, they do not judge a student.</div>
+<div class="filters"><select id="fc"></select><select id="fy"></select><select id="ft"></select></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid"><div class="panel"><h2>High-risk share by course</h2><div id="byCourse"></div></div>
+<div class="panel"><h2>Risk tier vs. what actually happened</h2><div id="tiers"></div><div id="byYear" style="margin-top:14px"></div></div></div>
+<div class="panel"><h2>Students to contact first (top 25 by risk score)</h2><div class="tw"><table id="tbl"></table></div></div>
+<div class="note">Data: <b id="src"></b>. High-risk threshold: score ≥ __THRESH__ (chosen to catch ≈80% of dropouts in training). Reasons come from a logistic-regression explanation of the score. Outcome columns come from the historical file, so “actual dropout” is a validation view, not a prediction.</div>
+</div>
+<script>
+const D=__DATA__;const $=i=>document.getElementById(i);
+const uniq=(k)=>[...new Set(D.map(r=>r[k]))].sort();
+function fill(id,label,vals){$(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${v}</option>`).join("")}
+fill("fc","All courses",uniq("course"));fill("fy","All periods",uniq("year"));fill("ft","All risk tiers",["High","Medium","Low"]);
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+function bars(el,rows,color){$(el).innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><div class="bar"><i style="width:${r[1]}%;${color?`background:${color}`:''}"></i></div><b>${r[1]}%</b></div>`).join("")}
+function render(){
+ const c=$("fc").value,y=$("fy").value,t=$("ft").value;
+ const S=D.filter(r=>(!c||r.course==c)&&(!y||r.year==y)&&(!t||r.tier==t));
+ const hi=S.filter(r=>r.tier=="High"),dr=S.filter(r=>r.outcome=="Dropout");
+ $("kpis").innerHTML=[["Students",S.length.toLocaleString()],["Actual dropout rate",pct(dr.length,S.length)+"%"],["Flagged high risk",pct(hi.length,S.length)+"%"],["Dropouts caught by flag",pct(dr.filter(r=>r.tier=="High").length,dr.length)+"%"]].map(k=>`<div class="k"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("");
+ const base=D.filter(r=>(!y||r.year==y)&&(!t||r.tier==t));
+ bars("byCourse",uniq("course").map(n=>{const g=base.filter(r=>r.course==n);return[n,pct(g.filter(r=>r.tier=="High").length,g.length)]}).sort((a,b)=>b[1]-a[1]),null);
+ $("tiers").innerHTML=["High","Medium","Low"].map(k=>{const g=S.filter(r=>r.tier==k);return`<div class="row"><span class="t ${k}" style="justify-self:start">${k}</span><div class="bar"><i style="width:${pct(g.filter(r=>r.outcome=="Dropout").length,g.length)}%;background:var(--teal)"></i></div><b>${pct(g.filter(r=>r.outcome=="Dropout").length,g.length)}%</b></div>`}).join("")+`<div class="note" style="margin-top:4px">Bars: share of each tier that actually dropped out.</div>`;
+ const yb=D.filter(r=>(!c||r.course==c)&&(!t||r.tier==t));
+ $("byYear").innerHTML="<h2 style='margin-top:6px'>Actual dropout rate by enrolment period (P1-P10, ordered by unemployment rate)</h2>"+uniq("year").map(v=>{const g=yb.filter(r=>r.year==v);return`<div class="row"><span>P${v}</span><div class="bar"><i style="width:${pct(g.filter(r=>r.outcome=="Dropout").length,g.length)}%;background:var(--mid)"></i></div><b>${pct(g.filter(r=>r.outcome=="Dropout").length,g.length)}%</b></div>`}).join("");
+ const top=[...S].sort((a,b)=>b.score-a.score).slice(0,25);
+ $("tbl").innerHTML="<tr><th>ID</th><th>Course</th><th>Period</th><th>Sem-1 pass rate</th><th>Score</th><th>Tier</th><th>Main risk drivers</th></tr>"+top.map(r=>`<tr><td>${r.id}</td><td>${r.course}</td><td>P${r.year}</td><td>${Math.round(r.p1*100)}%</td><td>${r.score}</td><td><span class="t ${r.tier}">${r.tier}</span></td><td class="why">${r.why||"-"}</td></tr>`).join("");
+}
+["fc","fy","ft"].forEach(i=>$(i).onchange=render);$("src").textContent="__SRC__";render();
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "threshold": 0.296,
+  "TP": 238,
+  "FP": 94,
+  "FN": 46,
+  "TN": 507,
+  "missed_by_course": {
+    "Nursing": 9,
+    "Advertising & Marketing Mgmt": 6,
+    "Animation & Multimedia Design": 4
+  },
+  "missed_avg_sem1_pass_rate": 0.82,
+  "caught_avg_sem1_pass_rate": 0.28
+}
