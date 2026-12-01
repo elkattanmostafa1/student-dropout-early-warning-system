@@ -3,6 +3,8 @@
 > Identify students at risk of dropping out **at the end of semester 1**, and tell the programme manager who to contact first.
 > Capstone project, BHN Academy (AI & Data Science + Business Intelligence tracks).
 
+ ![Dashboard preview](docs/dashboard.png.jpeg)
+
 ## Key results
 
 - **ROC-AUC 0.912** and **Recall 84%** on a held-out test set of 885 students (Gradient Boosting).
@@ -10,7 +12,7 @@
 - Thresholds were tuned on the training set only (cross-validation, ~80% recall target), and all dashboard scores are out-of-fold, so there is no leakage.
 
 ## Tech stack
-
+Power BI report: `powerbi/Student_Dropout_EWS.pbix` (measures in `powerbi/DAX_measures.md`)
 Python (pandas, scikit-learn) · SQL (star schema) · Power BI · HTML dashboard
 
 ## Data
@@ -19,6 +21,7 @@ Public, anonymised dataset from UCI: [Predict Students' Dropout and Academic Suc
 The file is included at `data/raw/data.csv`. Note that it is **semicolon-separated**, so use `pd.read_csv("data/raw/data.csv", sep=";")`.
 
 ## Pipeline
+
 | Stage | Script / file | Track evidence |
 |---|---|---|
 | 1 Requirements | `docs/KPI_dictionary.md` | BI |
