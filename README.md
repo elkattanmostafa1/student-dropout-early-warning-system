@@ -7,6 +7,7 @@
 
 ## Key results
 
+
 - **ROC-AUC 0.912** and **Recall 84%** on a held-out test set of 885 students (Gradient Boosting).
 - Risk tiers separate students clearly: **High 70.7%** actual dropout vs **Medium 18.0%** vs **Low 7.3%**.
 - Thresholds were tuned on the training set only (cross-validation, ~80% recall target), and all dashboard scores are out-of-fold, so there is no leakage.
