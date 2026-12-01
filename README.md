@@ -1,7 +1,22 @@
-# Student Dropout Early-Warning System (BHN Academy capstone)
-One project delivered for both tracks: **AI & Data Science (Path B)** and **Business Intelligence & Analytics**.
-**Question:** which students are likely to drop out, as early as possible, and what should the programme manager do about it?
-**Data:** real, public, anonymised UCI dataset 697 (4,424 students). Place it at `data/raw/data.csv`.
+# Student Dropout Early-Warning System
+
+> Identify students at risk of dropping out **at the end of semester 1**, and tell the programme manager who to contact first.
+> Capstone project, BHN Academy (AI & Data Science + Business Intelligence tracks).
+
+## Key results
+
+- **ROC-AUC 0.912** and **Recall 84%** on a held-out test set of 885 students (Gradient Boosting).
+- Risk tiers separate students clearly: **High 70.7%** actual dropout vs **Medium 18.0%** vs **Low 7.3%**.
+- Thresholds were tuned on the training set only (cross-validation, ~80% recall target), and all dashboard scores are out-of-fold, so there is no leakage.
+
+## Tech stack
+
+Python (pandas, scikit-learn) · SQL (star schema) · Power BI · HTML dashboard
+
+## Data
+
+Public, anonymised dataset from UCI: [Predict Students' Dropout and Academic Success (ID 697)](https://archive.ics.uci.edu/dataset/697), 4,424 students, licensed CC BY 4.0.
+The file is included at `data/raw/data.csv`. Note that it is **semicolon-separated**, so use `pd.read_csv("data/raw/data.csv", sep=";")`.
 
 ## Pipeline
 | Stage | Script / file | Track evidence |
